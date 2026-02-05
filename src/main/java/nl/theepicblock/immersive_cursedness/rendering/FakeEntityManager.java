@@ -2,12 +2,8 @@ package nl.theepicblock.immersive_cursedness.rendering;
 
 import com.mojang.datafixers.util.Pair;
 import io.netty.buffer.Unpooled;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.*;
 import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.player.PlayerPosition;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.listener.ClientPlayPacketListener;
@@ -94,7 +90,7 @@ public class FakeEntityManager {
                         portal.getLowerLeft(),
                         k -> new ViewFrustum(player.getEyePos(), portal)
                 );
-                if (viewFrustum.contains(transformProfile.untransform(realEntity.getPos()))) {
+                if (viewFrustum.contains(transformProfile.untransform(realEntity.getEntityPos()))) {
                     visibleRealEntities.put(realEntity.getUuid(), realEntity);
                     entityPortalContext.put(realEntity.getUuid(), portal);
                     break;
@@ -148,7 +144,7 @@ public class FakeEntityManager {
             Portal portal = entityPortalContext.get(uuid);
             if (portal == null) continue;
             TransformProfile transformProfile = portal.getTransformProfile();
-            Vec3d fakePos = transformProfile.untransform(realEntity.getPos());
+            Vec3d fakePos = transformProfile.untransform(realEntity.getEntityPos());
             int fakeId = realToFakeId.computeIfAbsent(uuid, k -> {
                 int newId = nextFakeEntityId--;
                 fakeToRealId.put(newId, k);
@@ -197,10 +193,10 @@ public class FakeEntityManager {
             if (portal == null) continue;
             TransformProfile transformProfile = portal.getTransformProfile();
             int fakeId = realToFakeId.get(uuid);
-            Vec3d fakePos = transformProfile.untransform(realEntity.getPos());
+            Vec3d fakePos = transformProfile.untransform(realEntity.getEntityPos());
             Vec3d fakeVel = transformProfile.untransformVector(realEntity.getVelocity());
             float fakeYaw = transformProfile.untransformYaw(realEntity.getYaw());
-            bundledPackets.add(new EntityPositionS2CPacket(fakeId, new PlayerPosition(fakePos, fakeVel, fakeYaw, realEntity.getPitch()), Collections.emptySet(), realEntity.isOnGround()));
+            bundledPackets.add(new EntityPositionS2CPacket(fakeId, new EntityPosition(fakePos, fakeVel, fakeYaw, realEntity.getPitch()), Collections.emptySet(), realEntity.isOnGround()));
             float fakeHeadYaw = transformProfile.untransformYaw(realEntity.getHeadYaw());
             byte headYawByte = (byte) MathHelper.floor(fakeHeadYaw * 256.0F / 360.0F);
             EntitySetHeadYawS2CPacket headYawPacket = new EntitySetHeadYawS2CPacket(realEntity, (byte)0);

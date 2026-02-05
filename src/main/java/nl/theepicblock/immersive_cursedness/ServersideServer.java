@@ -45,7 +45,7 @@ public class ServersideServer implements Runnable {
                 ImmersiveCursedness.LOGGER.warn("Exception occurred whilst ticking the Immersive Cursedness thread. This is probably not bad unless it's spamming your console", e);
             }
 
-            int portalHz = server.getOverworld().getGameRules().getInt(ImmersiveCursedness.PORTAL_HZ);
+            int portalHz = server.getOverworld().getGameRules().getValue(ImmersiveCursedness.PORTAL_HZ);
             if (portalHz <= 0) {
                 portalHz = 1;
             }

@@ -6,6 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.data.DataTracker;
+import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.EntityTrackerUpdateS2CPacket;
 import net.minecraft.server.network.EntityTrackerEntry;
@@ -23,6 +24,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 public class PlayerManager {
     private final IC_Config icConfig;
@@ -62,7 +64,7 @@ public class PlayerManager {
     }
 
     public void tickMainThread(int tickCount) {
-        ServerWorld sourceWorld = player.getWorld();
+        ServerWorld sourceWorld = player.getEntityWorld();
 
         boolean worldChanged = sourceWorld != this.currentSourceWorld;
         if (worldChanged || this.sourceView == null || this.destinationView == null) {
@@ -124,7 +126,7 @@ public class PlayerManager {
             return;
         }
 
-        final Vec3d currentPlayerPos = player.getPos();
+        final Vec3d currentPlayerPos = player.getEntityPos();
         final Vec2f currentPlayerLook = player.getRotationClient();
         if (!currentPlayerPos.equals(this.lastPlayerPosForFrustumCache) || !currentPlayerLook.equals(this.lastPlayerLookForFrustumCache)) {
             this.viewFrustumCache.clear();
@@ -151,14 +153,14 @@ public class PlayerManager {
         final Set<UUID> entitiesInCullingZone = new HashSet<>();
         boolean isNearPortal = false;
 
-        final boolean debugEnabled = player.getWorld().getGameRules().getBoolean(ImmersiveCursedness.PORTAL_DEBUG);
+        final boolean debugEnabled = player.getEntityWorld().getGameRules().getValue(ImmersiveCursedness.PORTAL_DEBUG);
         final List<Vec3d[]> raycastDebugData = new ArrayList<>();
         final List<Vec3d[]> cornerRaycastDebugData = new ArrayList<>();
         final List<Vec3d[]> offsetCornerRaycastDebugData = new ArrayList<>();
 
         PortalRenderer portalRenderer = new PortalRenderer(player, icConfig, blockCache, viewFrustumCache);
         for (Portal portal : portalsToProcess) {
-            if (portal.isCloserThan(player.getPos(), 8)) {
+            if (portal.isCloserThan(player.getEntityPos(), 8)) {
                 isNearPortal = true;
             }
             portalRenderer.processPortal(portal, sourceView, destinationView, blocksInViewPositions, blockToProfileMap, blockUpdatesToSend, packetsToSend, entitiesInCullingZone, nearbyEntities, raycastDebugData);
@@ -233,7 +235,22 @@ public class PlayerManager {
         }
         entitiesToHide.forEach(e -> packetsToSend.add(Util.createEntityHidePacket(e.getId())));
         for (Entity entity : entitiesToShow) {
-            new EntityTrackerEntry(player.getWorld(), entity, 0, false, (p) -> {}, (p, l) -> {}).sendPackets(player, packetsToSend::add);
+            new EntityTrackerEntry(player.getEntityWorld(), entity, 0, false, new EntityTrackerEntry.TrackerPacketSender() {
+				@Override
+				public void sendToListeners(Packet<? super ClientPlayPacketListener> packet) {
+					// NO-OP
+				}
+
+				@Override
+				public void sendToSelfAndListeners(Packet<? super ClientPlayPacketListener> packet) {
+					// NO-OP
+				}
+
+				@Override
+				public void sendToListenersIf(Packet<? super ClientPlayPacketListener> packet, Predicate<ServerPlayerEntity> predicate) {
+					// NO-OP
+				}
+			}).sendPackets(player, packetsToSend::add);
         }
     }
 
@@ -261,7 +278,7 @@ public class PlayerManager {
         if (serversideServer == null) return;
 
         BlockUpdateMap updatesToSend = new BlockUpdateMap();
-        final AsyncWorldView viewForLambda = this.sourceView != null ? this.sourceView : new AsyncWorldView(player.getWorld());
+        final AsyncWorldView viewForLambda = this.sourceView != null ? this.sourceView : new AsyncWorldView(player.getEntityWorld());
         ((PlayerInterface) player).immersivecursedness$setCloseToPortal(false);
 
         this.previouslyVisibleBlocks.clear();
@@ -272,7 +289,7 @@ public class PlayerManager {
 
         List<Entity> entitiesToShow = new ArrayList<>();
         if (!hiddenEntities.isEmpty()) {
-            ServerWorld sourceWorld = player.getWorld();
+            ServerWorld sourceWorld = player.getEntityWorld();
             for (UUID uuid : hiddenEntities) {
                 Entity entity = sourceWorld.getEntity(uuid);
                 if (entity != null) entitiesToShow.add(entity);
@@ -291,7 +308,22 @@ public class PlayerManager {
             packets.forEach(p -> player.networkHandler.sendPacket(p));
 
             for (Entity entity : entitiesToShow) {
-                new EntityTrackerEntry(player.getWorld(), entity, 0, false, (p) -> {}, (p, l) -> {}).sendPackets(player, player.networkHandler::sendPacket);
+                new EntityTrackerEntry(player.getEntityWorld(), entity, 0, false, new EntityTrackerEntry.TrackerPacketSender() {
+					@Override
+					public void sendToListeners(Packet<? super ClientPlayPacketListener> packet) {
+						// NO-OP
+					}
+
+					@Override
+					public void sendToSelfAndListeners(Packet<? super ClientPlayPacketListener> packet) {
+						// NO-OP
+					}
+
+					@Override
+					public void sendToListenersIf(Packet<? super ClientPlayPacketListener> packet, Predicate<ServerPlayerEntity> predicate) {
+						// NO-OP
+					}
+				}).sendPackets(player, player.networkHandler::sendPacket);
             }
         });
     }

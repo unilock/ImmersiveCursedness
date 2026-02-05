@@ -37,7 +37,7 @@ public class PortalManager {
     }
 
     public void update(AsyncWorldView worldView) {
-        ServerWorld world = player.getWorld();
+        ServerWorld world = player.getEntityWorld();
         ServerWorld destination = Util.getDestination(world);
 
         portalGracePeriods.replaceAll((k, v) -> v - 1);
@@ -152,7 +152,7 @@ public class PortalManager {
     }
 
     private TransformProfile createTransformProfile(BlockPos pos, ServerWorld destination) {
-        DummyEntity dummyEntity = new DummyEntity(player.getWorld(), pos);
+        DummyEntity dummyEntity = new DummyEntity(player.getEntityWorld(), pos);
         TeleportTarget teleportTarget = dummyEntity.getTeleportTargetB(destination);
 
         if (teleportTarget == null) {

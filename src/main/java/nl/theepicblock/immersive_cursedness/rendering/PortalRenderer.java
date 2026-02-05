@@ -83,7 +83,7 @@ public class PortalRenderer {
         final int topOfWorld = sourceWorld.getTopYInclusive();
 
         for (Entity entity : nearbyEntities) {
-            if (viewFrustum.contains(entity.getPos())) {
+            if (viewFrustum.contains(entity.getEntityPos())) {
                 entitiesInCullingZone.add(entity.getUuid());
             }
         }
@@ -174,7 +174,7 @@ public class PortalRenderer {
         final Vec3d direction = shortestRayTangentPoint.subtract(start).normalize();
         final Vec3d end = start.add(direction.multiply(icConfig.portalDepth));
 
-        if (player.getWorld().getGameRules().getBoolean(ImmersiveCursedness.PORTAL_DEBUG)) {
+        if (player.getEntityWorld().getGameRules().getValue(ImmersiveCursedness.PORTAL_DEBUG)) {
             raycastDebugData.add(new Vec3d[]{start, end});
         }
 

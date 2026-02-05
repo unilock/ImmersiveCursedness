@@ -2,10 +2,10 @@ package nl.theepicblock.immersive_cursedness.rendering;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityPosition;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.decoration.DisplayEntity;
-import net.minecraft.entity.player.PlayerPosition;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.EntitiesDestroyS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPositionS2CPacket;
@@ -96,9 +96,9 @@ public class DebugVisualizer {
             Vec3d start = ray[0];
             Vec3d end = ray[1];
 
-            packets.add(new EntityPositionS2CPacket(id, new PlayerPosition(start, Vec3d.ZERO, 0, 0), Collections.emptySet(), true));
+            packets.add(new EntityPositionS2CPacket(id, new EntityPosition(start, Vec3d.ZERO, 0, 0), Collections.emptySet(), true));
 
-            DisplayEntity.BlockDisplayEntity tempDisplay = new DisplayEntity.BlockDisplayEntity(EntityType.BLOCK_DISPLAY, player.getWorld());
+            DisplayEntity.BlockDisplayEntity tempDisplay = new DisplayEntity.BlockDisplayEntity(EntityType.BLOCK_DISPLAY, player.getEntityWorld());
             tempDisplay.setBlockState(blockState);
             tempDisplay.setDisplayWidth(1.0f);
             tempDisplay.setDisplayHeight(1.0f);

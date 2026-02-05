@@ -1,19 +1,16 @@
 package nl.theepicblock.immersive_cursedness.objects;
 
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.shorts.ShortSet;
 import net.minecraft.block.BlockState;
 import net.minecraft.network.packet.s2c.play.ChunkDeltaUpdateS2CPacket;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
-import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkSection;
+import net.minecraft.world.chunk.PalettesFactory;
 
 public class BlockUpdateMap extends Long2ObjectOpenHashMap<Short2ObjectMap<BlockState>> {
     public void put(BlockPos p, BlockState t) {
@@ -33,9 +30,9 @@ public class BlockUpdateMap extends Long2ObjectOpenHashMap<Short2ObjectMap<Block
     }
 
     public void sendTo(ServerPlayerEntity player) {
-        Registry<Biome> biomeRegistry = player.getWorld().getRegistryManager().getOrThrow(RegistryKeys.BIOME);
+		PalettesFactory palettesFactory = player.getEntityWorld().getPalettesFactory();
 
-        for (Long2ObjectMap.Entry<Short2ObjectMap<BlockState>> entry : this.long2ObjectEntrySet()) {
+        for (Entry<Short2ObjectMap<BlockState>> entry : this.long2ObjectEntrySet()) {
             ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(entry.getLongKey());
             Short2ObjectMap<BlockState> chunkContents = entry.getValue();
 
@@ -44,7 +41,7 @@ public class BlockUpdateMap extends Long2ObjectOpenHashMap<Short2ObjectMap<Block
             }
 
             ShortSet positions = chunkContents.keySet();
-            ChunkSection chunkSection = new ChunkSection(biomeRegistry);
+            ChunkSection chunkSection = new ChunkSection(palettesFactory);
             for (short pos : positions) {
                 chunkSection.setBlockState(
                         ChunkSectionPos.unpackLocalX(pos),

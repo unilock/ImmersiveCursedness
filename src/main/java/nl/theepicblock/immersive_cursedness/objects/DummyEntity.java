@@ -76,7 +76,7 @@ public class DummyEntity extends Entity {
         } else {
             boolean bl = destination.getRegistryKey() == World.NETHER;
             WorldBorder worldBorder = destination.getWorldBorder();
-            double d = DimensionType.getCoordinateScaleFactor(getWorld().getDimension(), destination.getDimension());
+            double d = DimensionType.getCoordinateScaleFactor(getEntityWorld().getDimension(), destination.getDimension());
             BlockPos blockPos = worldBorder.clampFloored(getX() * d, getY(), getZ() * d);
             return this.getOrCreateExitPortalTarget(destination, this, getBlockPos(), blockPos, bl, worldBorder);
         }
@@ -96,7 +96,7 @@ public class DummyEntity extends Entity {
             );
             postDimensionTransition = TeleportTarget.SEND_TRAVEL_THROUGH_PORTAL_PACKET.then(entityx -> entityx.addPortalChunkTicketAt(blockPos));
         } else {
-            Direction.Axis axis = entity.getWorld().getBlockState(pos).getOrEmpty(AXIS).orElse(Direction.Axis.X);
+            Direction.Axis axis = entity.getEntityWorld().getBlockState(pos).getOrEmpty(AXIS).orElse(Direction.Axis.X);
             Optional<BlockLocating.Rectangle> optional2 = world.getPortalForcer().createPortal(scaledPos, axis);
             if (optional2.isEmpty()) {
                 return null;
@@ -112,13 +112,13 @@ public class DummyEntity extends Entity {
     private static TeleportTarget getExitPortalTarget(
             Entity entity, BlockPos pos, BlockLocating.Rectangle exitPortalRectangle, ServerWorld world, TeleportTarget.PostDimensionTransition postDimensionTransition
     ) {
-        BlockState blockState = entity.getWorld().getBlockState(pos);
+        BlockState blockState = entity.getEntityWorld().getBlockState(pos);
         Direction.Axis axis;
         Vec3d vec3d;
         if (blockState.contains(Properties.HORIZONTAL_AXIS)) {
             axis = blockState.get(Properties.HORIZONTAL_AXIS);
             BlockLocating.Rectangle rectangle = BlockLocating.getLargestRectangle(
-                    pos, axis, 21, Direction.Axis.Y, 21, posx -> entity.getWorld().getBlockState(posx) == blockState
+                    pos, axis, 21, Direction.Axis.Y, 21, posx -> entity.getEntityWorld().getBlockState(posx) == blockState
             );
             vec3d = entity.positionInPortal(axis, rectangle);
         } else {

@@ -7,26 +7,28 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
-import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.text.Text;
-import net.minecraft.world.GameRules;
+import net.minecraft.util.Identifier;
+import net.minecraft.world.rule.GameRule;
+import net.minecraft.world.rule.GameRuleCategory;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class ImmersiveCursedness implements ModInitializer {
+	public static final String MOD_ID = "immersive_cursedness";
     public static final Logger LOGGER = LogManager.getLogger("ImmersiveCursedness");
     public static Thread cursednessThread;
     public static ServersideServer serversideServer;
-    public static GameRules.Key<GameRules.BooleanRule> PORTAL_DEBUG;
-    public static GameRules.Key<GameRules.IntRule> PORTAL_HZ;
+    public static GameRule<Boolean> PORTAL_DEBUG;
+    public static GameRule<Integer> PORTAL_HZ;
 
     @Override
     public void onInitialize() {
         AutoConfig.register(IC_Config.class, JanksonConfigSerializer::new);
-        PORTAL_DEBUG = GameRuleRegistry.register("portalDebug", GameRules.Category.MISC, GameRuleFactory.createBooleanRule(false));
-        PORTAL_HZ = GameRuleRegistry.register("portalHz", GameRules.Category.MISC, GameRuleFactory.createIntRule(125, 1, 1000));
+        PORTAL_DEBUG = GameRuleBuilder.forBoolean(false).category(GameRuleCategory.MISC).buildAndRegister(id("portal_debug"));
+        PORTAL_HZ = GameRuleBuilder.forInteger(125).category(GameRuleCategory.MISC).range(1, 1000).buildAndRegister(id("portalHz"));
 
         ServerLifecycleEvents.SERVER_STARTED.register(minecraftServer -> {
             serversideServer = new ServersideServer(minecraftServer);
@@ -76,4 +78,8 @@ public class ImmersiveCursedness implements ModInitializer {
                     return Command.SINGLE_SUCCESS;
                 }))));
     }
+	
+	public static Identifier id(String path) {
+		return Identifier.of(MOD_ID, path);
+	}
 }
