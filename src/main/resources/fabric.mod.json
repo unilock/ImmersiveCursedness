@@ -1,37 +1,35 @@
 {
   "schemaVersion": 1,
-  "id": "immersive-serverside",
+  "id": "immersive_cursedness",
   "version": "${version}",
-
-  "name": "Immersive Serverside",
-  "description": "Immersive portals but serverside.",
+  "name": "Immersive Cursedness",
+  "description": "Immersive Portals but server-side.",
   "authors": [
-    "Lukarbonite"
+    "TheEpicBlock"
+  ],
+  "contributors": [
+    "Lukarbonite",
+    "ThatCreeper",
+    "unilock"
   ],
   "contact": {
-    "homepage": "https://github.com/Lukarbonite/immersive-serverside/blob/master/README.md",
-    "sources": "https://github.com/Lukarbonite/immersive-serverside"
+    "sources": "https://github.com/unilock/ImmersiveCursedness",
+    "issues": "https://github.com/unilock/ImmersiveCursedness/issues"
   },
-
-  "license": "LGPL",
-  "icon": "assets/immersive-serverside/icon.png",
-
+  "license": "MIT",
+  "icon": "assets/immersive_cursedness/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [
-      "com.lukarbonite.immersive_serverside.ImmersiveServerside"
+      "nl.theepicblock.immersive_cursedness.ImmersiveCursedness"
     ]
   },
   "mixins": [
-    "immersive-serverside.mixins.json"
+    "immersive_cursedness.mixins.json"
   ],
-
   "depends": {
-    "fabricloader": ">=0.7.4",
-    "fabric": "*",
+    "fabricloader": "*",
     "minecraft": "1.21.x",
-    "java": ">=21"
-  },
-  "suggests": {
+    "fabric-api": "*"
   }
 }
