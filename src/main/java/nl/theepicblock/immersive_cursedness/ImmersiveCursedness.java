@@ -28,7 +28,7 @@ public class ImmersiveCursedness implements ModInitializer {
     public void onInitialize() {
         AutoConfig.register(IC_Config.class, JanksonConfigSerializer::new);
         PORTAL_DEBUG = GameRuleBuilder.forBoolean(false).category(GameRuleCategory.MISC).buildAndRegister(id("portal_debug"));
-        PORTAL_HZ = GameRuleBuilder.forInteger(125).category(GameRuleCategory.MISC).range(1, 1000).buildAndRegister(id("portalHz"));
+        PORTAL_HZ = GameRuleBuilder.forInteger(125).category(GameRuleCategory.MISC).range(1, 1000).buildAndRegister(id("portal_hz"));
 
         ServerLifecycleEvents.SERVER_STARTED.register(minecraftServer -> {
             serversideServer = new ServersideServer(minecraftServer);

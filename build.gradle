@@ -7,7 +7,7 @@ base {
 	archivesName = project.archives_base_name
 }
 group = project.maven_group
-version = project.mod_version
+version = "${project.mod_version}+${project.minecraft_version_base}"
 
 repositories {
 	maven { url "https://maven.shedaniel.me/" }
