@@ -9,6 +9,7 @@ import net.minecraft.util.math.Direction;
 import nl.theepicblock.immersive_cursedness.PlayerInterface;
 import nl.theepicblock.immersive_cursedness.PlayerManager;
 import nl.theepicblock.immersive_cursedness.Util;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -19,8 +20,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ServerPlayerInteractionManager.class)
 public class MixinInteractionManager {
-	@Shadow public ServerPlayerEntity player;
-	@Shadow public ServerWorld world;
+	@Shadow @Final protected ServerPlayerEntity player;
+	@Shadow protected ServerWorld world;
 	@Unique private BlockPos immersivecursedness$transformedPos = null;
 
 	// Corrected the signature to include 'worldHeight'

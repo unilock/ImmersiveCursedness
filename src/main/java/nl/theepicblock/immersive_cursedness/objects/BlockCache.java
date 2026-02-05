@@ -1,4 +1,3 @@
-// --- START OF MODIFIED FILE BlockCache.java ---
 package nl.theepicblock.immersive_cursedness.objects;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -16,7 +15,6 @@ public class BlockCache {
     public final static int DEFAULT_MAP_SIZE = 16;
     public final static int DEFAULT_HASHMAP_SIZE = 256;
     private final Int2ObjectMap<Int2ObjectMap<Long2ObjectMap<BlockState>>> cache = new Int2ObjectOpenHashMap<>(DEFAULT_MAP_SIZE);
-    private int size = 0;
 
     public synchronized BlockState get(BlockPos p) {
         Int2ObjectMap<Long2ObjectMap<BlockState>> chunkSlice = cache.get(p.getX() >> CHUNK_SIZE);
@@ -41,49 +39,6 @@ public class BlockCache {
         }
 
         BlockState v = chunk.put(p.asLong(), t);
-        if (v == null) size++;
-    }
-
-    public synchronized int size() {
-        return size;
-    }
-
-    /**
-     * Iterates the entire cache, removing any entry not contained in the provided set.
-     * This is inefficient and should be used sparingly.
-     * @param blocksToKeep The set of blocks that should NOT be purged.
-     * @param onRemove A callback for each removed entry.
-     */
-    public synchronized void purgeAllExcept(Set<BlockPos> blocksToKeep, BiConsumer<BlockPos, BlockState> onRemove) {
-        var sliceIterator = cache.int2ObjectEntrySet().iterator();
-        while (sliceIterator.hasNext()) {
-            var sliceEntry = sliceIterator.next();
-            var cacheSlice = sliceEntry.getValue();
-
-            var mapIterator = cacheSlice.int2ObjectEntrySet().iterator();
-            while (mapIterator.hasNext()) {
-                var mapEntry = mapIterator.next();
-                Long2ObjectMap<BlockState> map = mapEntry.getValue();
-
-                map.long2ObjectEntrySet().removeIf((entry) -> {
-                    BlockPos mapBlockPos = BlockPos.fromLong(entry.getLongKey());
-                    if (blocksToKeep.contains(mapBlockPos)) {
-                        return false; // Don't purge if it's currently in view
-                    }
-                    onRemove.accept(mapBlockPos, entry.getValue());
-                    size--;
-                    return true;
-                });
-
-                if (map.isEmpty()) {
-                    mapIterator.remove();
-                }
-            }
-
-            if (cacheSlice.isEmpty()) {
-                sliceIterator.remove();
-            }
-        }
     }
 
     /**
@@ -104,7 +59,6 @@ public class BlockCache {
             BlockState removedState = chunk.remove(pos.asLong());
             if (removedState != null) {
                 onRemove.accept(pos, removedState);
-                size--;
                 if (chunk.isEmpty()) {
                     chunkSlice.remove(chunkZ);
                     if (chunkSlice.isEmpty()) {
@@ -121,14 +75,11 @@ public class BlockCache {
     }
 
     private void purge(Long2ObjectMap<BlockState> v, BiConsumer<BlockPos, BlockState> onRemove) {
-        size -= v.size();
         v.forEach((posLong, state) -> onRemove.accept(BlockPos.fromLong(posLong), state));
     }
 
     public synchronized void purgeAll(BiConsumer<BlockPos, BlockState> onRemove) {
         cache.values().forEach((slice) -> purge(slice, onRemove));
         cache.clear();
-        size=0;
     }
 }
-// --- END OF MODIFIED FILE BlockCache.java ---

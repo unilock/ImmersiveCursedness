@@ -13,10 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class NetherPortalBlockMixin {
 	@Inject(method = "getPortalDelay", at = @At("HEAD"), cancellable = true)
 	private void getPortalDelay(ServerWorld world, Entity entity, CallbackInfoReturnable<Integer> cir) {
-		if (!(entity instanceof PlayerInterface))
-			return;
-
-		if (((PlayerInterface)entity).immersivecursedness$getEnabled())
+		if (entity instanceof PlayerInterface player && player.immersivecursedness$getEnabled())
 			cir.setReturnValue(1);
 	}
 }

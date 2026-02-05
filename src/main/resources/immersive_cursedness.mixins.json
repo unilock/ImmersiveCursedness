@@ -2,17 +2,15 @@
   "required": false,
   "minVersion": "0.8",
   "package": "nl.theepicblock.immersive_cursedness.mixin",
-  "compatibilityLevel": "JAVA_16",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ChunkLightProviderAccessor",
-    "EntityPositionS2CPacketAccessor",
     "EntitySetHeadYawS2CPacketAccessor",
     "LightingProviderAccessor",
     "LightStorageAccessor",
     "LightUpdateS2CPacketInvoker",
     "MixinServerPlayerEntity",
     "NetherPortalBlockMixin",
-    "PortalForcerMixin",
     "ServerChunkManagerInvoker",
     "interdimensionalpackets.MixinInteractionManager",
     "interdimensionalpackets.ServerPlayNetworkHandlerMixin"
