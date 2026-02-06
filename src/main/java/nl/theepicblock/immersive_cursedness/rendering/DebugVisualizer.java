@@ -1,11 +1,11 @@
 package nl.theepicblock.immersive_cursedness.rendering;
 
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.decoration.DisplayEntity;
-import net.minecraft.entity.player.PlayerPosition;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.EntitiesDestroyS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPositionS2CPacket;
@@ -15,6 +15,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.AffineTransformation;
 import net.minecraft.util.math.Vec3d;
 import nl.theepicblock.immersive_cursedness.IC_Config;
+import nl.theepicblock.immersive_cursedness.mixin.EntityPositionS2CPacketAccessor;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -76,7 +77,7 @@ public class DebugVisualizer {
         if (entityIds.size() > raycastData.size()) {
             List<Integer> idsToDestroy = new ArrayList<>();
             while (entityIds.size() > raycastData.size()) {
-                int id = entityIds.remove(entityIds.size() - 1);
+                int id = entityIds.removeLast();
                 idsToDestroy.add(id);
                 entityUuids.remove(id);
             }
@@ -96,9 +97,9 @@ public class DebugVisualizer {
             Vec3d start = ray[0];
             Vec3d end = ray[1];
 
-            packets.add(new EntityPositionS2CPacket(id, new PlayerPosition(start, Vec3d.ZERO, 0, 0), Collections.emptySet(), true));
+            packets.add(createEntityPacket(id, start));
 
-            DisplayEntity.BlockDisplayEntity tempDisplay = new DisplayEntity.BlockDisplayEntity(EntityType.BLOCK_DISPLAY, player.getWorld());
+            DisplayEntity.BlockDisplayEntity tempDisplay = new DisplayEntity.BlockDisplayEntity(EntityType.BLOCK_DISPLAY, player.getServerWorld());
             tempDisplay.setBlockState(blockState);
             tempDisplay.setDisplayWidth(1.0f);
             tempDisplay.setDisplayHeight(1.0f);
@@ -126,4 +127,17 @@ public class DebugVisualizer {
             }
         }
     }
+
+	private static EntityPositionS2CPacket createEntityPacket(int id, Vec3d pos) {
+		var buf = PacketByteBufs.create();
+		buf.writeVarInt(id);
+		buf.writeDouble(pos.x);
+		buf.writeDouble(pos.y);
+		buf.writeDouble(pos.z);
+		buf.writeByte(0);
+		buf.writeByte(0);
+		buf.writeBoolean(true);
+
+		return EntityPositionS2CPacketAccessor.ic$init(buf);
+	}
 }

@@ -50,7 +50,7 @@ public class MixinInteractionManager {
 
 	@Inject(method = "processBlockBreakingAction(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/network/packet/c2s/play/PlayerActionC2SPacket$Action;Lnet/minecraft/util/math/Direction;II)V", at = @At("RETURN"))
 	public void restoreWorld(BlockPos pos, PlayerActionC2SPacket.Action action, Direction direction, int worldHeight, int sequence, CallbackInfo ci) {
-		this.world = this.player.getWorld();
+		this.world = this.player.getServerWorld();
 		immersivecursedness$transformedPos = null;
 	}
 }

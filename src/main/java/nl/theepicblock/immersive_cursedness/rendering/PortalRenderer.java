@@ -80,7 +80,7 @@ public class PortalRenderer {
         final BlockState atmosphereBetweenBlock = (sourceWorld.getRegistryKey() == World.OVERWORLD ? Blocks.RED_STAINED_GLASS : Blocks.BLUE_STAINED_GLASS).getDefaultState();
 
         final int bottomOfWorld = sourceWorld.getBottomY();
-        final int topOfWorld = sourceWorld.getTopYInclusive();
+        final int topOfWorld = sourceWorld.getTopY();
 
         for (Entity entity : nearbyEntities) {
             if (viewFrustum.contains(entity.getPos())) {
@@ -174,7 +174,7 @@ public class PortalRenderer {
         final Vec3d direction = shortestRayTangentPoint.subtract(start).normalize();
         final Vec3d end = start.add(direction.multiply(icConfig.portalDepth));
 
-        if (player.getWorld().getGameRules().getBoolean(ImmersiveCursedness.PORTAL_DEBUG)) {
+        if (player.getServerWorld().getGameRules().getBoolean(ImmersiveCursedness.PORTAL_DEBUG)) {
             raycastDebugData.add(new Vec3d[]{start, end});
         }
 
@@ -187,7 +187,7 @@ public class PortalRenderer {
         BlockPos hitPos = hitResult.getBlockPos();
         BlockState hitState = worldView.getBlock(hitPos);
 
-        return hitState.isOpaqueFullCube() && isBlockOnOppositeFrame(hitPos, portal, shortestRaySide);
+        return hitState.isOpaqueFullCube(worldView, hitPos) && isBlockOnOppositeFrame(hitPos, portal, shortestRaySide);
     }
 
     private boolean isBlockOnOppositeFrame(BlockPos blockPos, Portal portal, TangentSide tangentSide) {

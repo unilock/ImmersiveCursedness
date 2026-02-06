@@ -7,7 +7,7 @@ base {
 	archivesName = project.archives_base_name
 }
 group = project.maven_group
-version = project.mod_version
+version = "${project.mod_version}+${project.minecraft_version_base}"
 
 repositories {
 	maven { url "https://maven.shedaniel.me/" }
@@ -22,7 +22,7 @@ dependencies {
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-	modImplementation include("me.shedaniel.cloth:cloth-config-fabric:17.0.144")
+	modImplementation include("me.shedaniel.cloth:cloth-config-fabric:15.0.140")
 }
 
 processResources {

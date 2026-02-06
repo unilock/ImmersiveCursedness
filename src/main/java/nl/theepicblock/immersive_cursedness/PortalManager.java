@@ -37,7 +37,7 @@ public class PortalManager {
     }
 
     public void update(AsyncWorldView worldView) {
-        ServerWorld world = player.getWorld();
+        ServerWorld world = player.getServerWorld();
         ServerWorld destination = Util.getDestination(world);
 
         portalGracePeriods.replaceAll((k, v) -> v - 1);
@@ -50,7 +50,7 @@ public class PortalManager {
                 if (profile != null) {
                     BlockPos targetPos = profile.getTargetPos();
                     // CORRECTED: removeTicket only takes 3 arguments
-                    destination.getChunkManager().removeTicket(ChunkTicketType.PORTAL, new ChunkPos(targetPos), 3);
+                    destination.getChunkManager().removeTicket(ChunkTicketType.PORTAL, new ChunkPos(targetPos), 3, targetPos);
                 }
                 portals.remove(entry.getKey());
                 transformProfileCache.remove(entry.getKey());
@@ -58,8 +58,7 @@ public class PortalManager {
             return expired;
         });
 
-        List<PointOfInterest> allPortalPois = getPortalsInChunkRadius(world.getPointOfInterestStorage(), player.getBlockPos(), icconfig.renderDistance)
-                .collect(Collectors.toList());
+        List<PointOfInterest> allPortalPois = getPortalsInChunkRadius(world.getPointOfInterestStorage(), player.getBlockPos(), icconfig.renderDistance).toList();
         Set<BlockPos> poiPositions = allPortalPois.stream().map(PointOfInterest::getPos).collect(Collectors.toSet());
         Set<BlockPos> checkedPortalBlocks = new HashSet<>();
 
@@ -110,7 +109,7 @@ public class PortalManager {
                 // Add a chunk ticket for the destination since it's a newly discovered portal.
                 BlockPos targetPos = transformProfile.getTargetPos();
                 // CORRECTED: addTicket only takes 3 arguments
-                destination.getChunkManager().addTicket(ChunkTicketType.PORTAL, new ChunkPos(targetPos), 3);
+                destination.getChunkManager().addTicket(ChunkTicketType.PORTAL, new ChunkPos(targetPos), 3, targetPos);
 
                 // Create and store the new portal object.
                 BlockState startBlockState = worldView.getBlock(startPos);
@@ -152,14 +151,14 @@ public class PortalManager {
     }
 
     private TransformProfile createTransformProfile(BlockPos pos, ServerWorld destination) {
-        DummyEntity dummyEntity = new DummyEntity(player.getWorld(), pos);
+        DummyEntity dummyEntity = new DummyEntity(player.getServerWorld(), pos);
         TeleportTarget teleportTarget = dummyEntity.getTeleportTargetB(destination);
 
         if (teleportTarget == null) {
             return null;
         }
 
-        BlockPos targetPos = BlockPos.ofFloored(teleportTarget.position());
+        BlockPos targetPos = BlockPos.ofFloored(teleportTarget.pos());
         return new TransformProfile(pos, targetPos, 0, (int) teleportTarget.yaw());
     }
 

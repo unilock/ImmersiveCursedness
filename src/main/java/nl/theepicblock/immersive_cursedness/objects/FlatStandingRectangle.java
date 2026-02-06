@@ -72,12 +72,12 @@ public class FlatStandingRectangle {
 
     public BlockPos getBottomLeftBlockClamped(Vec3d center, int limit, HeightLimitView world) {
         double centerP = Util.get(center, Util.rotate(axis));
-        return createBlockPos(clamp(bottom, world.getBottomY(), world.getTopYInclusive()), clamp(left,centerP-limit,centerP+limit));
+        return createBlockPos(clamp(bottom, world.getBottomY(), world.getTopY()), clamp(left,centerP-limit,centerP+limit));
     }
 
     public BlockPos getTopRightBlockClamped(Vec3d center, int limit, HeightLimitView world) {
         double centerP = Util.get(center, Util.rotate(axis));
-        return createBlockPos(clamp(top-1, world.getBottomY(), world.getTopYInclusive()), clamp(right-1,centerP-limit,centerP+limit));
+        return createBlockPos(clamp(top-1, world.getBottomY(), world.getTopY()), clamp(right-1,centerP-limit,centerP+limit));
     }
 
     public FlatStandingRectangle expand(int i, Vec3d source) {

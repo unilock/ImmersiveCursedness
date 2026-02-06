@@ -62,7 +62,7 @@ public class PlayerManager {
     }
 
     public void tickMainThread(int tickCount) {
-        ServerWorld sourceWorld = player.getWorld();
+        ServerWorld sourceWorld = player.getServerWorld();
 
         boolean worldChanged = sourceWorld != this.currentSourceWorld;
         if (worldChanged || this.sourceView == null || this.destinationView == null) {
@@ -151,7 +151,7 @@ public class PlayerManager {
         final Set<UUID> entitiesInCullingZone = new HashSet<>();
         boolean isNearPortal = false;
 
-        final boolean debugEnabled = player.getWorld().getGameRules().getBoolean(ImmersiveCursedness.PORTAL_DEBUG);
+        final boolean debugEnabled = player.getServerWorld().getGameRules().getBoolean(ImmersiveCursedness.PORTAL_DEBUG);
         final List<Vec3d[]> raycastDebugData = new ArrayList<>();
         final List<Vec3d[]> cornerRaycastDebugData = new ArrayList<>();
         final List<Vec3d[]> offsetCornerRaycastDebugData = new ArrayList<>();
@@ -233,7 +233,7 @@ public class PlayerManager {
         }
         entitiesToHide.forEach(e -> packetsToSend.add(Util.createEntityHidePacket(e.getId())));
         for (Entity entity : entitiesToShow) {
-            new EntityTrackerEntry(player.getWorld(), entity, 0, false, (p) -> {}, (p, l) -> {}).sendPackets(player, packetsToSend::add);
+            new EntityTrackerEntry(player.getServerWorld(), entity, 0, false, (p) -> {}).sendPackets(player, packetsToSend::add);
         }
     }
 
@@ -261,7 +261,7 @@ public class PlayerManager {
         if (serversideServer == null) return;
 
         BlockUpdateMap updatesToSend = new BlockUpdateMap();
-        final AsyncWorldView viewForLambda = this.sourceView != null ? this.sourceView : new AsyncWorldView(player.getWorld());
+        final AsyncWorldView viewForLambda = this.sourceView != null ? this.sourceView : new AsyncWorldView(player.getServerWorld());
         ((PlayerInterface) player).immersivecursedness$setCloseToPortal(false);
 
         this.previouslyVisibleBlocks.clear();
@@ -272,7 +272,7 @@ public class PlayerManager {
 
         List<Entity> entitiesToShow = new ArrayList<>();
         if (!hiddenEntities.isEmpty()) {
-            ServerWorld sourceWorld = player.getWorld();
+            ServerWorld sourceWorld = player.getServerWorld();
             for (UUID uuid : hiddenEntities) {
                 Entity entity = sourceWorld.getEntity(uuid);
                 if (entity != null) entitiesToShow.add(entity);
@@ -291,7 +291,7 @@ public class PlayerManager {
             packets.forEach(p -> player.networkHandler.sendPacket(p));
 
             for (Entity entity : entitiesToShow) {
-                new EntityTrackerEntry(player.getWorld(), entity, 0, false, (p) -> {}, (p, l) -> {}).sendPackets(player, player.networkHandler::sendPacket);
+                new EntityTrackerEntry(player.getServerWorld(), entity, 0, false, (p) -> {}).sendPackets(player, player.networkHandler::sendPacket);
             }
         });
     }

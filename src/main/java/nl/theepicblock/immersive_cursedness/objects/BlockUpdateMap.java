@@ -33,9 +33,9 @@ public class BlockUpdateMap extends Long2ObjectOpenHashMap<Short2ObjectMap<Block
     }
 
     public void sendTo(ServerPlayerEntity player) {
-        Registry<Biome> biomeRegistry = player.getWorld().getRegistryManager().getOrThrow(RegistryKeys.BIOME);
+        Registry<Biome> biomeRegistry = player.getServerWorld().getRegistryManager().get(RegistryKeys.BIOME);
 
-        for (Long2ObjectMap.Entry<Short2ObjectMap<BlockState>> entry : this.long2ObjectEntrySet()) {
+        for (Entry<Short2ObjectMap<BlockState>> entry : this.long2ObjectEntrySet()) {
             ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(entry.getLongKey());
             Short2ObjectMap<BlockState> chunkContents = entry.getValue();
 

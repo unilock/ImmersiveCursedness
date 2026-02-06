@@ -83,11 +83,11 @@ public class Util {
 
     public static WorldHeights calculateMinMax(HeightLimitView source, HeightLimitView destination, TransformProfile t) {
         int lower = source.getBottomY();
-        int top = source.getTopYInclusive();
+        int top = source.getTopY();
         int destinationLower = t.transformYOnly(lower);
         int destinationTop = t.transformYOnly(top);
         destinationLower = Math.max(destinationLower, destination.getBottomY());
-        destinationTop = Math.min(destinationTop, destination.getTopYInclusive());
+        destinationTop = Math.min(destinationTop, destination.getTopY());
         destinationLower = t.unTransformYOnly(destinationLower);
         destinationTop = t.unTransformYOnly(destinationTop);
 

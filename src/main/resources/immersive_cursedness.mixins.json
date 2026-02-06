@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ChunkLightProviderAccessor",
+    "EntityPositionS2CPacketAccessor",
     "EntitySetHeadYawS2CPacketAccessor",
     "LightingProviderAccessor",
     "LightStorageAccessor",

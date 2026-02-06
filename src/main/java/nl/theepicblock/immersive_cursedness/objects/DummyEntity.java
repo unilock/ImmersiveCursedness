@@ -8,14 +8,12 @@ import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.server.network.EntityTrackerEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Properties;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -43,16 +41,16 @@ public class DummyEntity extends Entity {
     }
 
     @Override
-    public boolean damage(ServerWorld world, DamageSource source, float amount) {
+    public boolean damage(DamageSource source, float amount) {
         return false;
     }
 
     @Override
-    protected void readCustomData(ReadView view) {
+    protected void readCustomDataFromNbt(NbtCompound nbt) {
     }
 
     @Override
-    protected void writeCustomData(WriteView view) {
+    protected void writeCustomDataToNbt(NbtCompound nbt) {
     }
 
     @Override
@@ -77,7 +75,7 @@ public class DummyEntity extends Entity {
             boolean bl = destination.getRegistryKey() == World.NETHER;
             WorldBorder worldBorder = destination.getWorldBorder();
             double d = DimensionType.getCoordinateScaleFactor(getWorld().getDimension(), destination.getDimension());
-            BlockPos blockPos = worldBorder.clampFloored(getX() * d, getY(), getZ() * d);
+            BlockPos blockPos = worldBorder.clamp(getX() * d, getY(), getZ() * d);
             return this.getOrCreateExitPortalTarget(destination, this, getBlockPos(), blockPos, bl, worldBorder);
         }
     }
@@ -150,6 +148,6 @@ public class DummyEntity extends Entity {
         boolean bl = axis2 == Direction.Axis.X;
         Vec3d vec3d = new Vec3d(blockPos.getX() + (bl ? f : h), blockPos.getY() + g, blockPos.getZ() + (bl ? h : f));
         Vec3d vec3d2 = NetherPortal.findOpenPosition(vec3d, world, entity, entityDimensions);
-        return new TeleportTarget(world, vec3d2, Vec3d.ZERO, i, 0.0F, PositionFlag.combine(PositionFlag.DELTA, PositionFlag.ROT), postDimensionTransition);
+        return new TeleportTarget(world, vec3d2, Vec3d.ZERO, i, 0.0F, false, postDimensionTransition);
     }
 }

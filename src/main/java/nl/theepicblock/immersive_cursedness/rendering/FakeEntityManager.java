@@ -2,12 +2,12 @@ package nl.theepicblock.immersive_cursedness.rendering;
 
 import com.mojang.datafixers.util.Pair;
 import io.netty.buffer.Unpooled;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.player.PlayerPosition;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.listener.ClientPlayPacketListener;
@@ -17,6 +17,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import nl.theepicblock.immersive_cursedness.mixin.EntityPositionS2CPacketAccessor;
 import nl.theepicblock.immersive_cursedness.mixin.EntitySetHeadYawS2CPacketAccessor;
 import nl.theepicblock.immersive_cursedness.objects.Portal;
 import nl.theepicblock.immersive_cursedness.objects.TransformProfile;
@@ -200,7 +201,7 @@ public class FakeEntityManager {
             Vec3d fakePos = transformProfile.untransform(realEntity.getPos());
             Vec3d fakeVel = transformProfile.untransformVector(realEntity.getVelocity());
             float fakeYaw = transformProfile.untransformYaw(realEntity.getYaw());
-            bundledPackets.add(new EntityPositionS2CPacket(fakeId, new PlayerPosition(fakePos, fakeVel, fakeYaw, realEntity.getPitch()), Collections.emptySet(), realEntity.isOnGround()));
+            bundledPackets.add(createEntityPacket(fakeId, fakePos, fakeYaw, realEntity.getPitch(), realEntity.isOnGround()));
             float fakeHeadYaw = transformProfile.untransformYaw(realEntity.getHeadYaw());
             byte headYawByte = (byte) MathHelper.floor(fakeHeadYaw * 256.0F / 360.0F);
             EntitySetHeadYawS2CPacket headYawPacket = new EntitySetHeadYawS2CPacket(realEntity, (byte)0);
@@ -249,4 +250,17 @@ public class FakeEntityManager {
         }
         return packetsToSend;
     }
+
+	private static EntityPositionS2CPacket createEntityPacket(int id, Vec3d pos, float yaw, float pitch, boolean isOnGround) {
+		var buf = PacketByteBufs.create();
+		buf.writeVarInt(id);
+		buf.writeDouble(pos.x);
+		buf.writeDouble(pos.y);
+		buf.writeDouble(pos.z);
+		buf.writeByte((byte) (yaw * 256.0F / 360.0F));
+		buf.writeByte((byte) (pitch * 256.0F / 360.0F));
+		buf.writeBoolean(isOnGround);
+
+		return EntityPositionS2CPacketAccessor.ic$init(buf);
+	}
 }
